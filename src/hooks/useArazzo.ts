@@ -7,7 +7,7 @@ import {
   stringifyYaml,
 } from '@redocly/openapi-core';
 
-type LintError = {
+export type LintError = {
   message: string;
   line?: number;
   column?: number;
