@@ -1,0 +1,8 @@
+info:
+  title: Sample Arazzo
+  version: 1.0.0
+workflow:
+  - name: example
+    steps:
+      - id: first
+        description: "First step"
