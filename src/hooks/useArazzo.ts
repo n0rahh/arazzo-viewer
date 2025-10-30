@@ -6,6 +6,8 @@ import {
   bundleFromString,
   stringifyYaml,
 } from '@redocly/openapi-core';
+import { resolveRefsDeep } from '../utils/resolveRefsDeep';
+import { resolveDynamicInputs } from '../utils/resolveDynamicImports';
 
 export type LintError = {
   message: string;
@@ -14,70 +16,6 @@ export type LintError = {
 };
 
 type ArazzoFile = any;
-
-const resolveRefsDeep = (obj: any, components: any): any => {
-  if (Array.isArray(obj)) {
-    return obj.map((o) => resolveRefsDeep(o, components));
-  }
-
-  if (typeof obj === 'object' && obj !== null) {
-    if ('$ref' in obj && typeof obj.$ref === 'string') {
-      const path = obj.$ref.replace(/^#\/components\//, '').split('/');
-      let resolved: any = components;
-      for (const key of path) resolved = resolved?.[key];
-      if (!resolved) return obj;
-      return resolveRefsDeep(resolved, components);
-    }
-
-    if ('reference' in obj && typeof obj.reference === 'string' && obj.reference.startsWith('$components.')) {
-      const path = obj.reference.replace(/^\$components\./, '').split('.');
-      let resolved: any = components;
-      for (const key of path) resolved = resolved?.[key];
-      if (!resolved) return obj;
-      const final = { ...resolved, ...obj };
-      delete final.reference;
-      return resolveRefsDeep(final, components);
-    }
-
-    const out: any = {};
-    for (const k in obj) {
-      out[k] = resolveRefsDeep(obj[k], components);
-    }
-    return out;
-  }
-
-  return obj;
-};
-
-const resolveDynamicInputs = (parameter: any, inputsSchema: any): any => {
-  if (
-    parameter.value &&
-    typeof parameter.value === 'string' &&
-    parameter.value.startsWith('$inputs.')
-  ) {
-    const inputKey = parameter.value.substring('$inputs.'.length);
-
-    const allInputs = inputsSchema || {};
-    let inputDefinition: any = null;
-
-    for (const [_, inputObj] of Object.entries(allInputs)) {
-      const props = (inputObj as any)?.properties || {};
-      if (inputKey in props) {
-        inputDefinition = props[inputKey];
-        break;
-      }
-    }
-
-    if (inputDefinition) {
-      return {
-        ...parameter,
-        value: resolveRefsDeep(inputDefinition, inputsSchema),
-      };
-    }
-  }
-
-  return parameter;
-};
 
 export const useArazzo = (fileUrl: string) => {
   const [data, setData] = useState<ArazzoFile | null>(null);
