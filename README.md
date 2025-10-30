@@ -5,6 +5,8 @@
 1. **Install dependencies**  
 ```
 npm install
+cd example
+npm install
 ``` 
 
 2. **Run demo**  
