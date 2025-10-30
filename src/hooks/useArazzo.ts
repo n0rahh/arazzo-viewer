@@ -16,47 +16,67 @@ export type LintError = {
 type ArazzoFile = any;
 
 const resolveRefsDeep = (obj: any, components: any): any => {
-    if (Array.isArray(obj)) return obj.map(o => resolveRefsDeep(o, components));
-    if (typeof obj === 'object' && obj !== null) {
-        if ('$ref' in obj) {
-            const path = obj['$ref'].replace(/^#\/components\//, '').split('/');
-            let resolved = components;
-            for (const key of path) resolved = resolved?.[key];
-            return resolveRefsDeep(resolved, components);
-        }
-        if ('reference' in obj && typeof obj.reference === 'string' && obj.reference.startsWith('$components.')) {
-            const path = obj['reference'].replace(/^\$components\./, '').split('.');
-            let resolved = components;
-            for (const key of path) resolved = resolved?.[key];
-            const final = { ...resolved, ...obj };
-            delete final.reference;
-            return resolveRefsDeep(final, components); 
-        }
-        const out: any = {};
-        for (const k in obj) out[k] = resolveRefsDeep(obj[k], components);
-        return out;
+  if (Array.isArray(obj)) {
+    return obj.map((o) => resolveRefsDeep(o, components));
+  }
+
+  if (typeof obj === 'object' && obj !== null) {
+    if ('$ref' in obj && typeof obj.$ref === 'string') {
+      const path = obj.$ref.replace(/^#\/components\//, '').split('/');
+      let resolved: any = components;
+      for (const key of path) resolved = resolved?.[key];
+      if (!resolved) return obj;
+      return resolveRefsDeep(resolved, components);
     }
-    return obj;
+
+    if ('reference' in obj && typeof obj.reference === 'string' && obj.reference.startsWith('$components.')) {
+      const path = obj.reference.replace(/^\$components\./, '').split('.');
+      let resolved: any = components;
+      for (const key of path) resolved = resolved?.[key];
+      if (!resolved) return obj;
+      const final = { ...resolved, ...obj };
+      delete final.reference;
+      return resolveRefsDeep(final, components);
+    }
+
+    const out: any = {};
+    for (const k in obj) {
+      out[k] = resolveRefsDeep(obj[k], components);
+    }
+    return out;
+  }
+
+  return obj;
 };
 
 const resolveDynamicInputs = (parameter: any, inputsSchema: any): any => {
-    if (parameter.value && typeof parameter.value === 'string' && parameter.value.startsWith('$inputs.')) {
-        const inputKey = parameter.value.substring('$inputs.'.length); 
+  if (
+    parameter.value &&
+    typeof parameter.value === 'string' &&
+    parameter.value.startsWith('$inputs.')
+  ) {
+    const inputKey = parameter.value.substring('$inputs.'.length);
 
-        const inputDefinition = inputsSchema?.properties?.[inputKey];
+    const allInputs = inputsSchema || {};
+    let inputDefinition: any = null;
 
-        if (inputDefinition) {
-            return {
-                ...parameter,
-                isDynamicInput: true,
-                dynamicSource: parameter.value,
-                inputDescription: inputDefinition.description,
-                inputType: inputDefinition.type,
-                inputFormat: inputDefinition.format,
-            };
-        }
+    for (const [_, inputObj] of Object.entries(allInputs)) {
+      const props = (inputObj as any)?.properties || {};
+      if (inputKey in props) {
+        inputDefinition = props[inputKey];
+        break;
+      }
     }
-    return parameter;
+
+    if (inputDefinition) {
+      return {
+        ...parameter,
+        value: resolveRefsDeep(inputDefinition, inputsSchema),
+      };
+    }
+  }
+
+  return parameter;
 };
 
 export const useArazzo = (fileUrl: string) => {
@@ -92,34 +112,29 @@ export const useArazzo = (fileUrl: string) => {
         });
         setBundle(bundleResult);
 
-    const resolvedData: ArazzoFile = { ...parsed };
+        const resolved = resolveRefsDeep(parsed, parsed.components);
 
-    if (resolvedData.workflows) {
-        resolvedData.workflows = resolvedData.workflows.map((wf: any) => {
+        if (resolved.workflows) {
+          resolved.workflows = resolved.workflows.map((wf: any) => {
             if (wf.inputs) {
-                wf.inputs = resolveRefsDeep(wf.inputs, parsed.components);
+              wf.inputs = resolveRefsDeep(wf.inputs, parsed.components);
             }
-            
-            const stepsMap: any = {};
-            wf.steps?.forEach((s: any) => (stepsMap[s.stepId] = s));
-
 
             wf.steps = wf.steps?.map((s: any) => {
-                if (s.parameters) {
-                    s.parameters = resolveRefsDeep(s.parameters, parsed.components);
-
-                    s.parameters = s.parameters.map((p: any) => 
-                        resolveDynamicInputs(p, wf.inputs)
-                    );
-                }
-                
-                return s;
+              if (s.parameters) {
+                s.parameters = resolveRefsDeep(s.parameters, parsed.components);
+                s.parameters = s.parameters.map((p: any) =>
+                  resolveDynamicInputs(p, parsed.components.inputs)
+                );
+              }
+              return s;
             });
 
             return wf;
-        });
-    }
-        setData(parsed);
+          });
+        }
+
+        setData(resolved);
         setLoading(false);
       } catch (err) {
         setError(err as Error);
