@@ -7,7 +7,7 @@ import {
   stringifyYaml,
 } from '@redocly/openapi-core';
 import { resolveRefsDeep } from '../utils/resolveRefsDeep';
-import { resolveDynamicInputs } from '../utils/resolveDynamicImports';
+import { resolveDynamicInputs } from '../utils/resolveDynamicInputs';
 
 export type LintError = {
   message: string;
