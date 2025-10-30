@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import yaml from 'js-yaml';
 
 const ArazzoViewer: React.FC<{ filePath: string }> = ({ filePath }) => {
-  const [content, setContent] = useState<string | null>(null);
+  const [data, setData] = useState<any | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
@@ -10,7 +11,8 @@ const ArazzoViewer: React.FC<{ filePath: string }> = ({ filePath }) => {
         const res = await fetch(filePath);
         if (!res.ok) throw new Error(`Failed to load file: ${res.statusText}`);
         const text = await res.text();
-        setContent(text);
+        const parsed = yaml.load(text);
+        setData(parsed);
       } catch (err) {
         setError(err as Error);
       }
@@ -19,12 +21,13 @@ const ArazzoViewer: React.FC<{ filePath: string }> = ({ filePath }) => {
   }, [filePath]);
 
   if (error) return <div style={{ color: 'red' }}>Error: {error.message}</div>;
-  if (!content) return <div>Loading...</div>;
+  if (!data) return <div>Loading...</div>;
 
   return (
-    <pre style={{ background: '#111', color: '#0f0', padding: '1rem' }}>
-      {content}
-    </pre>
+    <div style={{ background: '#111', color: '#0f0', padding: '1rem' }}>
+      <h3>✅ Parsed Arazzo Workflow</h3>
+      <pre>{JSON.stringify(data, null, 2)}</pre>
+    </div>
   );
 };
 
