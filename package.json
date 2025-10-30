@@ -4,6 +4,7 @@
   "main": "dist/index.cjs.js",
   "module": "dist/index.esm.js",
   "types": "dist/index.d.ts",
+  "type": "module",
   "files": [
     "dist"
   ],
@@ -11,7 +12,8 @@
     "dev": "vite",
     "build:example": "cd example && npm run build",
     "test": "vitest",
-    "lint": "eslint . --ext .ts,.tsx",
+    "test:ui": "vitest --ui",
+    "test:watch": "vitest --watch",
     "start:example": "cd example && npm run dev"
   },
   "keywords": [],
@@ -32,6 +34,7 @@
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
+    "@types/jest": "^30.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^24.9.2",
     "@types/react": "^19.2.2",
@@ -43,6 +46,8 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
+    "jsdom": "^27.0.1",
+    "msw": "^2.11.6",
     "prettier": "^3.6.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -50,6 +55,7 @@
     "typescript": "^5.9.3",
     "vite": "^7.1.12",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^4.0.5"
+    "vitest": "^4.0.5",
+    "whatwg-fetch": "^3.6.20"
   }
 }
