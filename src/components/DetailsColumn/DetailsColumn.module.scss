@@ -1,0 +1,14 @@
+.column {
+  flex: 1;
+  background: #fff;
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  overflow-y: auto;
+
+  pre {
+    background: #eee;
+    padding: 0.5rem;
+    border-radius: 4px;
+  }
+}

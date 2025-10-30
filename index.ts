@@ -1,1 +1,1 @@
-export { default as ArazzoViewer } from './ArazzoViewer';
+export { ArazzoViewer } from './src/components/ArazzoViewer';

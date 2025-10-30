@@ -1,0 +1,21 @@
+.container {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  font-family: sans-serif;
+  background: #f4f6f8;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+.loader {
+  font-size: 1.2rem;
+  color: #666;
+  padding: 2rem;
+}
+
+.error {
+  color: red;
+  padding: 2rem;
+  font-weight: 600;
+}

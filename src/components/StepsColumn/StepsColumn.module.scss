@@ -1,0 +1,38 @@
+.column {
+  flex: 1;
+  background: #fff;
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  overflow-y: auto;
+}
+
+.stepItem {
+  padding: 0.6rem;
+  margin-bottom: 0.5rem;
+  border-radius: 6px;
+  background: #f9f9f9;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.toggleButton {
+  border: none;
+  background: none;
+  color: #00796b;
+  cursor: pointer;
+  margin-top: 0.2rem;
+}
+
+.stepDetails {
+  overflow: hidden;
+  margin-top: 8px;
+  background: #fafafa;
+  border-radius: 4px;
+  padding: 0.5rem;
+
+  pre {
+    background: #eee;
+    padding: 0.5rem;
+    border-radius: 4px;
+  }
+}
